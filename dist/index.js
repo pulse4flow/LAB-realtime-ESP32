@@ -19,7 +19,7 @@ const io = new socket_io_1.Server(httpServer, {
 });
 const PORT = 8000;
 const SERIAL_PORT = '/dev/ttyUSB0';
-const BAUD_RATE = 1000;
+const BAUD_RATE = 115200;
 const MAX_DATA_POINTS = 100;
 let dataBuffer = [];
 // Serve static files
@@ -36,20 +36,22 @@ function initializeSerialPort() {
     });
     parser.on('data', (line) => {
         try {
-            // Parse CSV data: led_state,temperature,voltage
-            const [ledStateStr, temperatureStr, voltageStr] = line.trim().split(',');
-            const ledState = parseInt(ledStateStr, 10);
+            // Parse CSV data: touchValue,led_logic,temperature,humidity
+            const [touchValueStr, ledLogicStr, temperatureStr, humidityStr] = line.trim().split(',');
+            const touchValue = parseInt(touchValueStr, 10);
+            const ledLogic = parseInt(ledLogicStr, 10);
             const temperature = parseFloat(temperatureStr);
-            const voltage = parseFloat(voltageStr);
+            const humidity = parseFloat(humidityStr);
             // Validate data
-            if (isNaN(ledState) || isNaN(temperature) || isNaN(voltage)) {
+            if (isNaN(touchValue) || isNaN(ledLogic) || isNaN(temperature) || isNaN(humidity)) {
                 console.warn('Invalid data format:', line);
                 return;
             }
             const newData = {
-                ledState,
+                touchValue,
+                ledLogic,
                 temperature,
-                voltage,
+                humidity,
                 timestamp: Date.now()
             };
             // Add to buffer and maintain rolling window
@@ -57,7 +59,7 @@ function initializeSerialPort() {
             if (dataBuffer.length > MAX_DATA_POINTS) {
                 dataBuffer.shift();
             }
-            console.log(`Data received - LED: ${ledState}, Temp: ${temperature}°C, Voltage: ${voltage}V`);
+            console.log(`Data received - Touch: ${touchValue}, LED: ${ledLogic}, Temp: ${temperature}°C, Humidity: ${humidity}%`);
             // Broadcast to all connected clients
             io.emit('sensor_data', {
                 data: newData,

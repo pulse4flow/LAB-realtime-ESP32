@@ -2,7 +2,7 @@
 const socket = io();
 
 // Chart instances
-let ledChart, temperatureChart, voltageChart;
+let ledChart, temperatureChart, humidityChart, touchChart;
 
 // Data buffer
 let dataBuffer = [];
@@ -10,19 +10,24 @@ let dataBuffer = [];
 // Chart configuration
 const chartColors = {
   led: {
-    border: 'rgb(147, 51, 234)',
-    background: 'rgba(147, 51, 234, 0.1)',
-    point: 'rgb(147, 51, 234)'
+    border: '#E38E49',
+    background: 'rgba(227, 142, 73, 0.08)',
+    point: '#E38E49'
   },
   temperature: {
-    border: 'rgb(239, 68, 68)',
-    background: 'rgba(239, 68, 68, 0.1)',
-    point: 'rgb(239, 68, 68)'
+    border: '#1F509A',
+    background: 'rgba(31, 80, 154, 0.08)',
+    point: '#1F509A'
   },
-  voltage: {
-    border: 'rgb(59, 130, 246)',
-    background: 'rgba(59, 130, 246, 0.1)',
-    point: 'rgb(59, 130, 246)'
+  humidity: {
+    border: '#D4EBF8',
+    background: 'rgba(212, 235, 248, 0.3)',
+    point: '#0A3981'
+  },
+  touch: {
+    border: '#0A3981',
+    background: 'rgba(10, 57, 129, 0.08)',
+    point: '#0A3981'
   }
 };
 
@@ -109,18 +114,39 @@ function initializeCharts() {
     options: commonOptions
   });
 
-  // Voltage Chart
-  voltageChart = new Chart(document.getElementById('voltageChart'), {
+  // Humidity Chart
+  humidityChart = new Chart(document.getElementById('humidityChart'), {
     type: 'line',
     data: {
       labels: [],
       datasets: [{
-        label: 'Voltage',
+        label: 'Humidity',
         data: [],
-        borderColor: chartColors.voltage.border,
-        backgroundColor: chartColors.voltage.background,
+        borderColor: chartColors.humidity.border,
+        backgroundColor: chartColors.humidity.background,
         borderWidth: 2,
-        pointBackgroundColor: chartColors.voltage.point,
+        pointBackgroundColor: chartColors.humidity.point,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: commonOptions
+  });
+
+  // Touch Value Chart
+  touchChart = new Chart(document.getElementById('touchChart'), {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Touch Value',
+        data: [],
+        borderColor: chartColors.touch.border,
+        backgroundColor: chartColors.touch.background,
+        borderWidth: 2,
+        pointBackgroundColor: chartColors.touch.point,
         pointRadius: 4,
         pointHoverRadius: 6,
         tension: 0.4,
@@ -134,9 +160,10 @@ function initializeCharts() {
 // Update all charts
 function updateCharts() {
   const labels = dataBuffer.map((_, index) => index + 1);
-  const ledData = dataBuffer.map(d => d.ledState);
+  const ledData = dataBuffer.map(d => d.ledLogic);
   const temperatureData = dataBuffer.map(d => d.temperature);
-  const voltageData = dataBuffer.map(d => d.voltage);
+  const humidityData = dataBuffer.map(d => d.humidity);
+  const touchData = dataBuffer.map(d => d.touchValue);
 
   // Update LED chart
   ledChart.data.labels = labels;
@@ -148,10 +175,15 @@ function updateCharts() {
   temperatureChart.data.datasets[0].data = temperatureData;
   temperatureChart.update('none');
 
-  // Update Voltage chart
-  voltageChart.data.labels = labels;
-  voltageChart.data.datasets[0].data = voltageData;
-  voltageChart.update('none');
+  // Update Humidity chart
+  humidityChart.data.labels = labels;
+  humidityChart.data.datasets[0].data = humidityData;
+  humidityChart.update('none');
+
+  // Update Touch chart
+  touchChart.data.labels = labels;
+  touchChart.data.datasets[0].data = touchData;
+  touchChart.update('none');
 
   // Update status
   updateStatus();
@@ -159,29 +191,16 @@ function updateCharts() {
 
 // Update status display
 function updateStatus() {
-  document.getElementById('dataPointCount').textContent = `${dataBuffer.length}/100`;
-
-  if (dataBuffer.length > 0) {
-    const lastData = dataBuffer[dataBuffer.length - 1];
-    const lastTime = new Date(lastData.timestamp);
-    document.getElementById('lastUpdate').textContent = lastTime.toLocaleTimeString();
-  }
+  // Status display removed
 }
 
 // Socket.io event handlers
 socket.on('connect', () => {
   console.log('Connected to server');
-  document.getElementById('connectionStatus').style.color = '#22c55e';
-  document.getElementById('connectionStatusText').textContent = 'Connected';
-  document.getElementById('connectionBanner').className = 'connection-banner connected';
 });
 
 socket.on('disconnect', () => {
   console.log('Disconnected from server');
-  document.getElementById('connectionStatus').style.color = '#ef4444';
-  document.getElementById('connectionStatusText').textContent = 'Disconnected';
-  document.getElementById('connectionBanner').className = 'connection-banner disconnected';
-  document.getElementById('connectionBanner').textContent = 'Disconnected from server';
 });
 
 socket.on('initial_data', (data) => {
@@ -198,8 +217,6 @@ socket.on('sensor_data', (payload) => {
 
 socket.on('connect_error', (error) => {
   console.error('Connection error:', error);
-  document.getElementById('connectionBanner').className = 'connection-banner disconnected';
-  document.getElementById('connectionBanner').textContent = 'Connection error: ' + error.message;
 });
 
 // Initialize on page load

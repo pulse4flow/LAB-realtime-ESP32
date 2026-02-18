@@ -14,10 +14,11 @@
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: #f8fafb;
             min-height: 100vh;
             padding: 20px;
+            color: #0A3981;
         }
 
         .container {
@@ -27,84 +28,58 @@
 
         .header {
             text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 30px;
+            background: linear-gradient(135deg, #1F509A 0%, #0A3981 100%);
+            border-radius: 16px;
             color: white;
-            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(10, 57, 129, 0.15);
         }
 
         .header h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
+            font-size: 2.2em;
+            margin-bottom: 8px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
         }
 
         .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
-        .status {
-            display: flex;
-            justify-content: center;
-            gap: 20px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .status-item {
-            background: white;
-            padding: 15px 25px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-
-        .status-label {
-            font-size: 0.9em;
-            color: #666;
-            margin-bottom: 5px;
-        }
-
-        .status-value {
-            font-size: 1.3em;
-            font-weight: bold;
-            color: #333;
-        }
-
-        .status-item.connected .status-indicator {
-            color: #22c55e;
-        }
-
-        .status-item.disconnected .status-indicator {
-            color: #ef4444;
-        }
-
-        .status-indicator {
-            margin-right: 8px;
-            font-weight: bold;
+            font-size: 1em;
+            opacity: 0.95;
+            font-weight: 400;
         }
 
         .charts-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-            gap: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 24px;
             margin-bottom: 30px;
         }
 
         .chart-container {
             background: white;
-            padding: 25px;
+            padding: 28px;
             border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 8px rgba(10, 57, 129, 0.08);
+            transition: all 0.3s ease;
+            border-top: 3px solid #1F509A;
+        }
+
+        .chart-container:hover {
+            box-shadow: 0 8px 16px rgba(10, 57, 129, 0.12);
+            transform: translateY(-2px);
         }
 
         .chart-title {
-            font-size: 1.3em;
-            font-weight: bold;
-            margin-bottom: 15px;
-            color: #333;
+            font-size: 1.1em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #0A3981;
         }
 
         .chart-wrapper {
             position: relative;
-            height: 300px;
+            height: 280px;
         }
 
         @media (max-width: 768px) {
@@ -115,81 +90,46 @@
             .header h1 {
                 font-size: 1.8em;
             }
-        }
 
-        .connection-banner {
-            padding: 15px;
-            text-align: center;
-            font-weight: bold;
-            border-radius: 8px;
-            margin-bottom: 20px;
-        }
-
-        .connection-banner.connecting {
-            background-color: #fef08a;
-            color: #78350f;
-        }
-
-        .connection-banner.connected {
-            background-color: #dcfce7;
-            color: #166534;
-            display: none;
-        }
-
-        .connection-banner.disconnected {
-            background-color: #fee2e2;
-            color: #991b1b;
+            .header {
+                padding: 30px 20px;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
-            <h1>🔬 ESP32 Real-time Dashboard</h1>
-            <p>Live sensor data visualization</p>
-        </div>
-
-        <div id="connectionBanner" class="connection-banner connecting">
-            Connecting to server...
-        </div>
-
-        <div class="status">
-            <div class="status-item">
-                <div class="status-label">Connection Status</div>
-                <div class="status-value">
-                    <span id="connectionStatus" class="status-indicator">●</span>
-                    <span id="connectionStatusText">Connecting...</span>
-                </div>
-            </div>
-            <div class="status-item">
-                <div class="status-label">Data Points Buffered</div>
-                <div class="status-value" id="dataPointCount">0/100</div>
-            </div>
-            <div class="status-item">
-                <div class="status-label">Last Update</div>
-                <div class="status-value" id="lastUpdate">-</div>
-            </div>
+            <h1>ESP32 Dashboard</h1>
+            <p>Real-time sensor data visualization</p>
         </div>
 
         <div class="charts-grid">
             <div class="chart-container">
-                <div class="chart-title">📌 LED State</div>
+                <div class="chart-title">LED State</div>
                 <div class="chart-wrapper">
                     <canvas id="ledChart"></canvas>
                 </div>
             </div>
 
             <div class="chart-container">
-                <div class="chart-title">🌡️ Temperature (°C)</div>
+                <div class="chart-title">Temperature (°C)</div>
                 <div class="chart-wrapper">
                     <canvas id="temperatureChart"></canvas>
                 </div>
             </div>
 
             <div class="chart-container">
-                <div class="chart-title">⚡ Voltage (V)</div>
+                <div class="chart-title">Humidity (%)</div>
                 <div class="chart-wrapper">
-                    <canvas id="voltageChart"></canvas>
+                    <canvas id="humidityChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-title">Touch Value</div>
+                <div class="chart-wrapper">
+                    <canvas id="touchChart"></canvas>
                 </div>
             </div>
         </div>
