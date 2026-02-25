@@ -17,7 +17,7 @@ const io = new Server(httpServer, {
 const PORT = 8000;
 const SERIAL_PORT = '/dev/ttyUSB0';
 const BAUD_RATE = 115200;
-const MAX_DATA_POINTS = 100;
+const MAX_DATA_POINTS = 15;
 
 interface SensorData {
   touchValue: number;
@@ -49,7 +49,7 @@ function initializeSerialPort() {
     try {
       // Parse CSV data: touchValue,led_logic,temperature,humidity
       const [touchValueStr, ledLogicStr, temperatureStr, humidityStr] = line.trim().split(',');
-      
+
       const touchValue = parseInt(touchValueStr, 10);
       const ledLogic = parseInt(ledLogicStr, 10);
       const temperature = parseFloat(temperatureStr);
