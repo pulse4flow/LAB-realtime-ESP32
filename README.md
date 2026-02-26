@@ -214,7 +214,7 @@ The dashboard automatically adapts to:
 
 ## 📄 License
 
-ISC
+MIT
 
 ## 👨‍💻 Author
 
